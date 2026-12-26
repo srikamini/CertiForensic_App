@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CertiForensic - Certificate Verification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            border-bottom: 1px solid #1a1a1a;
+            background-color: #050505;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: #00e676;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-auth {
+            display: inline-block;
+            background-color: transparent;
+            color: #ffffff;
+            border: 1px solid #00e676;
+            padding: 8px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            line-height: 1.4;
+        }
+
+        .btn-auth.primary {
+            background-color: #00e676;
+            color: #000000;
+            text-decoration: none;
+        }
+
+        .btn-auth:hover {
+            background-color: #00c853;
+            color: #000000;
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.4);
+        }
+
+        /* Main Container */
+        .main-container {
+            flex: 1;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .page-title p {
+            color: #888888;
+        }
+
+        /* Two Column Layout */
+        .verification-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .verification-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .verify-box {
+            background-color: #0a0a0a;
+            border: 1px solid #1f1f1f;
+            border-radius: 12px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .box-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffffff;
+            border-bottom: 1px solid #222;
+            padding-bottom: 10px;
+        }
+
+        /* Dropdown Styling */
+        .dropdown-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .dropdown-group label {
+            font-size: 0.85rem;
+            color: #aaaaaa;
+        }
+
+        select {
+            background-color: #121212;
+            color: #ffffff;
+            border: 1px solid #333333;
+            padding: 12px;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        select:focus {
+            border-color: #00e676;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed #222222;
+            border-radius: 8px;
+            padding: 30px 15px;
+            text-align: center;
+            background-color: #050505;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #00e676;
+            background-color: rgba(0, 230, 118, 0.06);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-text {
+            color: #888888;
+            font-size: 0.9rem;
+        }
+
+        .file-name {
+            color: #00e676;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            word-break: break-all;
+        }
+
+        /* Analyze Button Bar */
+        .action-bar {
+            text-align: center;
+        }
+
+        .btn-analyze {
+            background-color: #00e676;
+            color: #000000;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 16px 50px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.3);
+        }
+
+        .btn-analyze:hover {
+            background-color: #00c853;
+            box-shadow: 0 0 25px rgba(0, 230, 118, 0.6);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            🛡️ Certi<span>Forensic</span>
+        </div>
+        <div class="auth-buttons">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('history') }}" class="btn-auth">History</a>
+                <a href="{{ url_for('logout') }}" class="btn-auth primary">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn-auth">Login</a>
+                <a href="{{ url_for('register') }}" class="btn-auth primary">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <div class="page-title">
+            <h1>Document Authenticity Verification</h1>
+            <p>Upload documents below to analyze with AI forensics</p>
+        </div>
+
+        <form action="/verify" method="POST" enctype="multipart/form-data">
+            <div class="verification-grid">
+                
+                <!-- Left Box: Government Certificate -->
+                <div class="verify-box">
+                    <div class="box-title">🏛️ Government Certificate Verification</div>
+                    
+                    <div class="dropdown-group">
+                        <label for="gov-type">Select Government Certificate Type:</label>
+                        <select id="gov-type" name="gov_type">
+                            <option value="aathaar">Aadhaar Card / ID Proof</option>
+                            <option value="birth">Birth / Death Certificate</option>
+                            <option value="community">Community / Income Certificate</option>
+                            <option value="driving">Driving License / RC Book</option>
+                            <option value="other_gov">Other Government Issued Document</option>
+                        </select>
+                    </div>
+
+                    <div class="upload-area" onclick="document.getElementById('gov-file').click();">
+                        <div class="upload-text">Click or Drag & Drop Government Document</div>
+                        <div id="gov-file-name" class="file-name"></div>
+                        <input type="file" id="gov-file" name="gov_certificate" class="file-input" onchange="showFileName(this, 'gov-file-name')">
+                    </div>
+                </div>
+
+                <!-- Right Box: University Document -->
+                <div class="verify-box">
+                    <div class="box-title">🎓 University Document Verification</div>
+                    
+                    <div class="dropdown-group">
+                        <label for="univ-type">Select University Document Type:</label>
+                        <select id="univ-type" name="univ_type">
+                            <option value="degree">Degree / Provisional Certificate</option>
+                            <option value="marksheet">Consolidated Marksheet</option>
+                            <option value="transfer">Transfer / Migration Certificate</option>
+                            <option value="transcript">Official Transcript</option>
+                            <option value="other_univ">Other Academic Document</option>
+                        </select>
+                    </div>
+
+                    <div class="upload-area" onclick="document.getElementById('univ-file').click();">
+                        <div class="upload-text">Click or Drag & Drop University Document</div>
+                        <div id="univ-file-name" class="file-name"></div>
+                        <input type="file" id="univ-file" name="univ_certificate" class="file-input" onchange="showFileName(this, 'univ-file-name')">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Central Analyzer Button -->
+            <div class="action-bar">
+                <button type="submit" class="btn-analyze">🔍 Analyze Documents</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function showFileName(input, targetId) {
+            const displayArea = document.getElementById(targetId);
+            if (input.files && input.files[0]) {
+                displayArea.textContent = "Selected: " + input.files[0].name;
+            }
+        }
+    </script>
+
+</body>
+</html>

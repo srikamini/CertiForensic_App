@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CertiForensic - AI Forensics Analysis Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            border-bottom: 1px solid #1a1a1a;
+            background-color: #050505;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: #0066ff;
+        }
+
+        /* Top Back Button */
+        .btn-back-top {
+            background-color: #121212;
+            color: #ffffff;
+            border: 1px solid #0066ff;
+            padding: 10px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back-top:hover {
+            background-color: #0066ff;
+            box-shadow: 0 0 15px rgba(0, 102, 255, 0.5);
+            color: #ffffff;
+        }
+
+        /* Main Dashboard */
+        .dashboard-container {
+            flex: 1;
+            padding: 40px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Status Banner */
+        .status-banner {
+            background-color: #0a0a0a;
+            border: 2px solid #1f1f1f;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .status-banner.genuine {
+            border-color: #00e676;
+            background-color: rgba(0, 230, 118, 0.05);
+        }
+
+        .status-banner.tampered {
+            border-color: #ff1744;
+            background-color: rgba(255, 23, 68, 0.05);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-genuine {
+            background-color: rgba(0, 230, 118, 0.15);
+            color: #00e676;
+            border: 1px solid #00e676;
+        }
+
+        .badge-tampered {
+            background-color: rgba(255, 23, 68, 0.15);
+            color: #ff1744;
+            border: 1px solid #ff1744;
+        }
+
+        .status-banner h2 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .confidence-score {
+            color: #888888;
+            font-size: 0.95rem;
+        }
+
+        .confidence-score span {
+            color: #0066ff;
+            font-weight: 700;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background-color: #0a0a0a;
+            border: 1px solid #1f1f1f;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .metric-icon {
+            font-size: 1.8rem;
+            background-color: #121212;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #222222;
+        }
+
+        .metric-details h4 {
+            font-size: 0.95rem;
+            color: #aaaaaa;
+            margin-bottom: 6px;
+        }
+
+        .metric-details p {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .text-green { color: #00e676; }
+        .text-red { color: #ff1744; }
+
+        /* Summary Box */
+        .summary-box {
+            background-color: #0a0a0a;
+            border: 1px solid #1f1f1f;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .summary-box h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #0066ff;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #141414;
+            font-size: 0.9rem;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label { color: #888888; }
+        .info-value { color: #ffffff; font-weight: 500; }
+
+        /* Bottom Return Action Area */
+        .action-area {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .btn-scan-again {
+            display: inline-block;
+            background-color: #0066ff;
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 14px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 102, 255, 0.3);
+        }
+
+        .btn-scan-again:hover {
+            background-color: #0052cc;
+            box-shadow: 0 0 25px rgba(0, 102, 255, 0.6);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <nav class="navbar">
+        <div class="logo">
+            🛡️ Certi<span>Forensic</span>
+        </div>
+        <!-- Return / Back Button at top right -->
+        <a href="/" class="btn-back-top">⬅️ Back to Home</a>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard-container">
+        
+        <!-- Status Banner -->
+        <div class="status-banner {% if result.status == 'AUTHENTIC' %}genuine{% else %}tampered{% endif %}">
+            {% if result.status == 'AUTHENTIC' %}
+                <span class="status-badge badge-genuine">✅ Authentic Document</span>
+                <h2>Verification Passed</h2>
+                <p class="confidence-score">AI Authenticity Score: <span>{{ result.confidence }}%</span></p>
+            {% else %}
+                <span class="status-badge badge-tampered">⚠️ Suspicious / Altered</span>
+                <h2>Tampering Detected</h2>
+                <p class="confidence-score">Tamper Risk Score: <span>{{ result.confidence }}%</span></p>
+            {% endif %}
+        </div>
+
+        <!-- Detailed AI Metrics Grid -->
+        <div class="metrics-grid">
+            
+            <div class="metric-card">
+                <div class="metric-icon">🔏</div>
+                <div class="metric-details">
+                    <h4>Digital Signature Status</h4>
+                    <p class="{% if result.qr_valid %}text-green{% else %}text-red{% endif %}">
+                        {% if result.qr_valid %}Valid Digital Signature{% else %}Missing / Invalid Signature{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">🖥️</div>
+                <div class="metric-details">
+                    <h4>Metadata Audit</h4>
+                    <p class="{% if not result.metadata_altered %}text-green{% else %}text-red{% endif %}">
+                        {% if not result.metadata_altered %}Clean Metadata{% else %}Editing Tools Detected{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">📱</div>
+                <div class="metric-details">
+                    <h4>QR Code Verification</h4>
+                    <p class="{% if result.qr_valid %}text-green{% else %}text-red{% endif %}">
+                        {% if result.qr_valid %}QR Payload Matched{% else %}QR Data Mismatch{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">🔍</div>
+                <div class="metric-details">
+                    <h4>Pixel Forensics (ELA)</h4>
+                    <p class="{% if result.hash_match %}text-green{% else %}text-red{% endif %}">
+                        {% if result.hash_match %}No Pixel Alterations{% else %}Image Splicing Found{% endif %}
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Document Info Overview -->
+        <div class="summary-box">
+            <h3>📄 Uploaded Document Details</h3>
+            <div class="info-row">
+                <span class="info-label">File Name</span>
+                <span class="info-value">{{ result.filename }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Document Category</span>
+                <span class="info-value">{{ result.category }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Forensic Policy</span>
+                <span class="info-value">Zero-Storage In-Memory Scan</span>
+            </div>
+        </div>
+
+        <!-- Big Return Button at the bottom -->
+       <!-- Action Area with Download & Scan Again Buttons -->
+        <div class="action-area" style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <a href="/download-report" class="btn-scan-again" style="background-color: #00e676; color: #000000; box-shadow: 0 0 15px rgba(0, 230, 118, 0.4);">📥 Download Forensic Report</a>
+            <a href="/" class="btn-scan-again">🔍 Scan Another Certificate</a>
+        </div>
+
+    </div>
+
+</body>
+</html>
